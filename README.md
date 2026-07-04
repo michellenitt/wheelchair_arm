@@ -22,14 +22,14 @@ A wheelchair-mounted 5-DOF robotic arm that autonomously detects, localizes, and
 
 ## 1. Project Overview
 
-The full pipeline runs on a laptop (Ubuntu 24.04) connected to an ESP32 WROOM-32 over USB serial. The ESP32 drives 5 hobby servos and reads 5 AS5600 magnetic encoders via a TCA9548A I²C multiplexer. All perception, planning, and control intelligence runs on the laptop — the ESP32 is a dumb actuator/sensor bridge.
+The full pipeline runs on a laptop (Ubuntu 24.04) connected to an ESP32 C3 Mini-1 over USB serial. The ESP32 drives 5 hobby servos and reads 5 AS5600 magnetic encoders via a TCA9548A I²C multiplexer. All perception, planning, and control intelligence runs on the laptop — the ESP32 is a dumb actuator/sensor bridge.
 
 ```
 Camera
   ↓ AprilTag PnP + YOLO + FastSAM + Depth Anything V2
 Perception
   ↓ 3D object position (camera frame)
-Grasp Planner (AnyGrasp or geometric fallback)
+Grasp Planner (AnyGrasp or geometric fallback - TopDownGraspPlanner)
   ↓ 6-DoF grasp pose (base frame)
 MoveIt2 / PyBullet
   ↓ joint trajectory
@@ -120,7 +120,7 @@ wheelchair_arm/                    ← colcon workspace root
 - NVIDIA GPU recommended for Depth Anything V2 inference (CPU fallback available but slow)
 
 **Microcontroller:**
-- ESP32 WROOM-32
+- ESP32 C3 Mini - 1
 
 **Sensors:**
 - 5× AS5600 magnetic encoders
@@ -129,20 +129,20 @@ wheelchair_arm/                    ← colcon workspace root
 
 **Actuators:**
 - 4× MG996R servo (J1 shoulder roll, J3 elbow roll, J5 wrist roll, gripper)
-- 2× RDS1150 servo (J2 shoulder pitch, J4 elbow pitch) — or DS3225 for J2 if higher torque margin needed
-
+- 2× RDS1150 servo (J2 shoulder pitch, J4 elbow pitch)
+  
 **Power:**
-- Regulated 6V supply (buck converter from 12V or 2S LiPo) for all servos — sized for combined stall current
+- Regulated 6V supply (buck converter from 12V or 2S LiPo) for RDS servos and stepped down 6V supply for MG996R servos
 - Separate USB/5V supply for ESP32 — never share the servo rail
 - Common ground between ESP32 and servo power rails
 
-**Wiring (ESP32 WROOM-32):**
+**Wiring (ESP32):**
 ```
-GPIO13 → J1 servo signal    GPIO27 → J4 servo signal
-GPIO12 → J2 servo signal    GPIO26 → J5 servo signal
-GPIO14 → J3 servo signal    GPIO25 → Gripper servo signal
-GPIO21 → I²C SDA (TCA9548A + AS5600s)
-GPIO22 → I²C SCL
+GPIO0 → J1 servo signal    GPIO4 → J4 servo signal
+GPIO1 → J2 servo signal    GPIO5 → J5 servo signal
+GPIO3 → J3 servo signal    GPIO6 → Gripper servo signal
+GPIO2 → I²C SDA (TCA9548A + AS5600s)
+GPIO7 → I²C SCL
 Native USB → host laptop (flashing AND runtime serial — not simultaneously)
 ```
 
